@@ -1,8 +1,8 @@
-# the name was a keyboard smash that accientally entered in the terra thing so now im stuck with this random and ugly ah name
-# not my fault guys
 import math
 import random
 import time
+import json
+import urllib.request # throwback to when i was a lol chud and had to make a website scraper lol
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
 
@@ -16,39 +16,52 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
         "Mangoes this week, I bet it'll be kiwi next!" # not actually but itd be rlly cool if we did kiwis
         # add more later, this is just for a few to test
     ]
+    # i found an api that gives random sentences, but u need an acc, and then it doesnt work
+    # so.... i think were gonna make an algo that just makes up sentences by itself, via a few large csvs of past/present/future tenses, subjects, verbs, etc 
 
     # at some point, id like just continous, 5-6 lines of text (like all the typing games and such)
 
     random.shuffle(sentences)
-    
-    try:
-        choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n"))
-    except (KeyboardInterrupt, ValueError): # its so dumb that it has to be a tuple thing
-        print("\nSeeya Later!")
-        return
-    
-    if 1 < choice < 5:
-        # im just putting a comment bc otherwise this if statement feels naked
-        if choice == 1:
-            pass
-        elif choice == 2:
-            text = sentences[0] # ok gonna work on making it check for you typing it right instead of just spamming
-            start_time = time.time()
-            correct = 0 # make no mistakes
+    while True:
+        try:
+            choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n"))
+        except (KeyboardInterrupt, ValueError): # its so dumb that it has to be a tuple thing
+            print("\nSeeya Later!")
+            return
+        
+        if 1 < choice < 5:
+            # im just putting a comment bc otherwise this if statement feels naked
+            if choice == 1:
+                # we use random word api
+                num_words_grab = 0
+                while True:
+                    try:
+                        user_suggest = int(input("How many words would you like to type out? (1, 100, 1000, etc)? "))
+                        break
+                    except ValueError:
+                        print("Invalid input. Try again.")
+                url = f"https://random-word-api.herokuapp.com/word?number={user_suggest}"
+                                
 
-            print(text)
-            start_time = time.time()
-            written = input("~> ")
-            sec_needed = time.time() - start_time
-            # wpm is calced as total characters / 5 for some reason
-            wpm = (len(written) / 5) / (sec_needed / 60)
-            for indexs in range(min(len(text), len(written))): # this is super ugly, but we need to do this otherwise itll go insane if you type more/less (big error)
-                if written[indexs] == text[indexs]:
-                    correct += 1
-            accuracy = (correct / len(text)) * 100
-            print(f"Your accuracy is {accuracy:.2f}%")
-            print(f"Your WPM is {wpm:.2f}")
-    else:
-        print("That isn't in the range!")
 
-typering()
+            elif choice == 2:
+                text = sentences[0] # ok gonna work on making it check for you typing it right instead of just spamming
+                start_time = time.time()
+                correct = 0 # make no mistakes
+
+                print(text)
+                start_time = time.time()
+                written = input("~> ")
+                sec_needed = time.time() - start_time
+                # wpm is calced as total characters / 5 for some reason
+                wpm = (len(written) / 5) / (sec_needed / 60)
+                for indexs in range(min(len(text), len(written))): # this is super ugly, but we need to do this otherwise itll go insane if you type more/less (big error)
+                    if written[indexs] == text[indexs]:
+                        correct += 1
+                accuracy = (correct / len(text)) * 100
+                print(f"Your accuracy is {accuracy:.2f}%")
+                print(f"Your WPM is {wpm:.2f}")
+        else:
+            print("That isn't in the range!")
+
+typering() # i honestly shouldve made this into funcs, this is getting so ugly :(
