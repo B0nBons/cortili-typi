@@ -29,19 +29,24 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
             print("\nSeeya Later!")
             return
         
-        if 1 < choice < 5:
+        if 0 < choice < 5:
             # im just putting a comment bc otherwise this if statement feels naked
             if choice == 1:
                 # we use random word api
                 num_words_grab = 0
-                while True:
-                    try:
-                        user_suggest = int(input("How many words would you like to type out? (1, 100, 1000, etc)? "))
-                        break
-                    except ValueError:
-                        print("Invalid input. Try again.")
+                try:
+                    while True:
+                            user_suggest = int(input("How many words would you like to type out? (1, 100, 1000, etc)? "))
+                            if user_suggest <= 0 or user_suggest > 5000:
+                                raise ValueError
+                            break
+                except ValueError:
+                    print("Try again. Anywhere from 1 - 5000 words should be good.")
                 url = f"https://random-word-api.herokuapp.com/word?number={user_suggest}"
-                                
+                with urllib.request.urlopen(url, timeout=10) as pls_work: # why is it two ls
+                    response = json.load(pls_work)
+                print(response)
+                # i dont know why but response isnt printing anything :(
 
 
             elif choice == 2:
