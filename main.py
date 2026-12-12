@@ -23,7 +23,7 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
     
     try:
         choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n"))
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ValueError): # its so dumb that it has to be a tuple thing
         print("\nSeeya Later!")
         return
     
@@ -32,15 +32,22 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
         if choice == 1:
             pass
         elif choice == 2:
-            text = sentences[0]
+            text = sentences[0] # ok gonna work on making it check for you typing it right instead of just spamming
+            start_time = time.time()
+            correct = 0 # make no mistakes
+
             print(text)
             start_time = time.time()
             written = input("~> ")
             sec_needed = time.time() - start_time
             # wpm is calced as total characters / 5 for some reason
             wpm = (len(written) / 5) / (sec_needed / 60)
+            for indexs in range(min(len(text), len(written))): # this is super ugly, but we need to do this otherwise itll go insane if you type more/less (big error)
+                if written[indexs] == text[indexs]:
+                    correct += 1
+            accuracy = (correct / len(text)) * 100
+            print(f"Your accuracy is {accuracy:.2f}%")
             print(f"Your WPM is {wpm:.2f}")
-    
     else:
         print("That isn't in the range!")
 
