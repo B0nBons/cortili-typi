@@ -24,7 +24,7 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
     random.shuffle(sentences)
     while True:
         try:
-            choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n"))
+            choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n(4) Take a break from typing, and play a short game!\n"))
         except (KeyboardInterrupt, ValueError): # its so dumb that it has to be a tuple thing
             print("\nSeeya Later!")
             return
@@ -45,9 +45,29 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                 url = f"https://random-word-api.herokuapp.com/word?number={user_suggest}"
                 with urllib.request.urlopen(url, timeout=10) as pls_work: # why is it two ls
                     response = json.load(pls_work)
-                print(response)
-                # i dont know why but response isnt printing anything :(
+                # IT WORKS! i just put it in one too many while true loops
+                attempt_word = 0
+                total_chars = 0
+                start_time = time.time() # time.time.time.time, who named this stuff????
+                try:
+                    for word in response:
+                        while True:
+                            total_chars += len(word)
+                            print(word)
+                            # NOTE to check is theres a clearscreen kinda func
+                            written = input("~> ").strip()
+                            attempts += 1
+                            if written == word:
+                                break
+                            print("Incorrect, please try again!")
 
+                    sec_needed = time.time()
+                    wpm = (total_chars / 5) / (sec_needed)
+                    accuracy = (len(response) / attempts) * 100
+                    print(f"Your accuracy is {accuracy:.2f}")
+                    print(f"Your WPM is {wpm:.2f}")
+                except KeyboardInterrupt:
+                    print("Alright! We'll end it here then.")
 
             elif choice == 2:
                 text = sentences[0] # ok gonna work on making it check for you typing it right instead of just spamming
@@ -56,7 +76,7 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
 
                 print(text)
                 start_time = time.time()
-                written = input("~> ")
+                written = input("~> ").strip()
                 sec_needed = time.time() - start_time
                 # wpm is calced as total characters / 5 for some reason
                 wpm = (len(written) / 5) / (sec_needed / 60)
