@@ -3,8 +3,6 @@
 import math
 import random
 import time
-import typing # i didnt know typing was an import, kinda just typed it in for a joke
-# my sister told me to make a typing simulator/trainer thingy, so i think the GREAT idea is gonna be to have a 
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
 
@@ -24,4 +22,26 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
     random.shuffle(sentences)
     
     try:
-        choice = input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n")
+        choice = int(input("What would you like to do?\n(1) Type out random words\n(2) Type out sentences\n(3) Type out a book (From Project Gutenberg)\n"))
+    except KeyboardInterrupt:
+        print("\nSeeya Later!")
+        return
+    
+    if 1 < choice < 5:
+        # im just putting a comment bc otherwise this if statement feels naked
+        if choice == 1:
+            pass
+        elif choice == 2:
+            text = sentences[0]
+            print(text)
+            start_time = time.time()
+            written = input("~> ")
+            sec_needed = time.time() - start_time
+            # wpm is calced as total characters / 5 for some reason
+            wpm = (len(written) / 5) / (sec_needed / 60)
+            print(f"Your WPM is {wpm:.2f}")
+    
+    else:
+        print("That isn't in the range!")
+
+typering()
