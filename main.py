@@ -3,6 +3,7 @@ import random
 import time
 import json
 import urllib.request # throwback to when i was a lol chud and had to make a website scraper lol
+import pygame # only for the music mixer, otherwise we HATE pygame
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
 
@@ -39,30 +40,31 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                             user_suggest = int(input("How many words would you like to type out? (1, 100, 1000, etc)? "))
                             if user_suggest <= 0 or user_suggest > 5000:
                                 raise ValueError
-                            break
+                            else:
+                                break
                 except ValueError:
                     print("Try again. Anywhere from 1 - 5000 words should be good.")
                 url = f"https://random-word-api.herokuapp.com/word?number={user_suggest}"
                 with urllib.request.urlopen(url, timeout=10) as pls_work: # why is it two ls
                     response = json.load(pls_work)
                 # IT WORKS! i just put it in one too many while true loops
-                attempt_word = 0
+                attempts = 0
                 total_chars = 0
                 start_time = time.time() # time.time.time.time, who named this stuff????
                 try:
                     for word in response:
                         while True:
-                            total_chars += len(word)
                             print(word)
                             # NOTE to check is theres a clearscreen kinda func
                             written = input("~> ").strip()
                             attempts += 1
                             if written == word:
+                                total_chars += len(word)
                                 break
                             print("Incorrect, please try again!")
 
-                    sec_needed = time.time()
-                    wpm = (total_chars / 5) / (sec_needed)
+                    sec_needed = time.time() - start_time # i forgot time.time is that dumb amount of time before some day
+                    wpm = (correct / 5) / (sec_needed / 60)
                     accuracy = (len(response) / attempts) * 100
                     print(f"Your accuracy is {accuracy:.2f}")
                     print(f"Your WPM is {wpm:.2f}")
@@ -86,7 +88,60 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                 accuracy = (correct / len(text)) * 100
                 print(f"Your accuracy is {accuracy:.2f}%")
                 print(f"Your WPM is {wpm:.2f}")
+
+        elif choice == 3:
+            print("Follow theesse instructions carefully!!!")
+            print("Please ONLY give the EBOOK NUMBER from Project Gutenberg!") # https://www.gutenberg.org/ebooks/2554.txt.utf-8 as ex
+            print("For example, to read/type Crime and Punishment, you would enter the EBOOK code of 2554!")
+            try:
+                ebook_num = int(input("Enter the EBOOK Code ~> "))
+                while ebook_num <= 0:
+                    ebook_bum = int(input("That's not valid. Enter the EBOOK Code  ~> "))
+            except ValueError:
+                print("...A NUMBER. If you'd like to quit, then just say it.")
+                # after 30 mins, the audio file decided to upload
+            
+            # so im gonna be doing like 3 different try/except, since i want all of them to except different things (if u get what i mean kinda)
+
+            try:
+                url = f"https://www.gutenberg.org/ebooks/{ebook_num}.txt.utf-8"
+                print("Downloading your book....")
+                with urllib.request.urlopen(url, timeout=10) as chopped:
+                    text = chopped.read() # MIGHT have to decode, im not gonna tho bc i believe its irrelevant
+                print(f"Successfully downloaded EBOOK with code {ebook_num}")
+                # idk much on how to ignore the gutenberg big license thing, so i mean.... i guess we an just make the user type it?
+                paragraphs = text.split('\n')
+                print(f"I found {len(paragraphs)} paragraphs total...")
+            try:
+                while True:
+                    start = int(input("What paragraph would you want to start from? (I'd recommend ~35, to skip the Project Gutenberg additions) "))
+                    if start <= 0:
+                        print("Nope. That's not gonna be possible.")
+                    else:
+                        break
+            except ValueError:
+                print("You could at least TRY to follow the instructions.")
+
+            print("Alright, it's typing time! (tm)")
+            garb = input("Press ENTER when ready...")
+
+            for paragraph in paragraphs[start - 1]:
+                if paragraph.strip() == "" or "gutenberg" in paragraph:
+                    continue # SINGULAR RARE CONTINUE REFERENCE
+            # for WHO knows what reason, I have to keep signing in and in and into github over and over and over again
+            # GENUINELY just keep me signed in, nobody wants to hack me
+            
+                print("\n" + paragraph)
+                start = time.time()
+                written = input("~> ")
+                
+
+        elif choice == 4:
+            print("A game? We have many of those. But you don't get to pick! I'll choose first...")
+
         else:
-            print("That isn't in the range!")
+            print("Thats not within the range!")
 
 typering() # i honestly shouldve made this into funcs, this is getting so ugly :(
+# the main issue (other than modularity) is the stupid local file management issue
+# i dont remember if it was linux/win specific, but NOTE be wary of that
