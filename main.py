@@ -99,22 +99,23 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                         ebook_num = int(input("That's not valid. Enter the EBOOK Code  ~> "))
                 except ValueError:
                     print("...A NUMBER. If you'd like to quit, then just say it.")
+                    continue
                     # after 30 mins, the audio file decided to upload
                 
                 # so im gonna be doing like 3 different try/except, since i want all of them to except different things (if u get what i mean kinda)
 
-                
-                url = f"https://www.gutenberg.org/ebooks/{ebook_num}.txt.utf-8"
-                print("Downloading your book....")
-                with urllib.request.urlopen(url, timeout=10) as chopped:
-                    text = chopped.read().decode() # MIGHT have to decode, im not gonna tho bc i believe its irrelevant
+                try:
+                    url = f"https://www.gutenberg.org/ebooks/{ebook_num}.txt.utf-8"
+                    print("Downloading your book....")
+                    with urllib.request.urlopen(url, timeout=10) as chopped:
+                        text = chopped.read().decode() # MIGHT have to decode, im not gonna tho bc i believe its irrelevant
                     # decoding ended up being very relevant..... thank you to https://stackoverflow.com/questions/63650721/typeerror-a-bytes-like-object-is-required-not-str-when-im-inputting-command this forum from years ago
-                print(f"Successfully downloaded EBOOK with code {ebook_num}")
-                # idk much on how to ignore the gutenberg big license thing, so i mean.... i guess we an just make the user type it?
-                paragraphs = text.split('\n')
-                print(f"I found {len(paragraphs)} paragraphs total...")
-                #except Exception:
-                    #print("Oh no!!! There was a problem getting that book! Please check your internet connection, or try again later. :(")
+                    print(f"Successfully downloaded EBOOK with code {ebook_num}")
+                    # idk much on how to ignore the gutenberg big license thing, so i mean.... i guess we an just make the user type it?
+                    paragraphs = text.split('\n') # big issue i see is that some books have MASSIVE paragraphs
+                    print(f"I found {len(paragraphs)} paragraphs total...")
+                except Exception:
+                    print("Oh no!!! There was a problem getting that book! Please check your internet connection, or try again later. :(")
 
                 try:
                     while True:
@@ -129,22 +130,26 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                 print("Alright, it's typing time! (tm)")
                 garb = input("Press ENTER when ready...")
 
-                for paragraph in paragraphs[start - 1]:
-                    if paragraph.strip() == "" or "gutenberg" in paragraph:
+                for paragraph in paragraphs[(start-1):]:
+                    if paragraph.strip() == "":
                         continue # SINGULAR RARE CONTINUE REFERENCE
                 # for WHO knows what reason, I have to keep signing in and in and into github over and over and over again
                 # GENUINELY just keep me signed in, nobody wants to hack me
                     else:
-                        print(paragraph)
-                        start = time.time() # seconds since 1970???
-                        response = input("~> ") # i messed up the bash typing sign, so fix that later maybe
-                        response = response.strip()
-                        paragraph = paragraph.strip()
-                        if response == paragraph:
-                            end = time.time()
-                            total = end - start
-                            # i think its just gonna display average wpm between all paragraphs
-                            print(f"WPM of {(len(response) / 5) / (total / 60)}")
+                        while True:
+                            print(paragraph)
+                            start = time.time() # seconds since 1970???
+                            response = input("~> ") # i messed up the bash typing sign, so fix that later maybe
+                            response = response.strip()
+                            paragraph = paragraph.strip()
+                            if response == paragraph:
+                                total = time.time() - start
+                                # i think its just gonna display average wpm between all paragraphs
+                                print(f"WPM of {(len(response) / 5) / (total / 60)}")
+                                break
+                            print("That's incorrect, try again!")
+
+                    # ok now for some reason all of input validation is bugging out
 
         elif choice == 4:
             print("A game? We have many of those. But you don't get to pick! I'll choose first...")
