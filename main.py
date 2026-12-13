@@ -7,6 +7,13 @@ import pygame # only for the music mixer, otherwise we HATE pygame
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
 
+try:
+    pygame.mixer.init()
+    pygame.mixer.music.load("basic_intro_loop.wav")
+    pygame.mixer.music.play()
+except Exception as err:
+    print(f"Due to an error, you will not get to listen to music.. Error {err}")
+
 def typering(): # i wanted to call it tpying but i think thats gonna error :(
     sentences = [
         "How many bugs can a bug-eater find if a bug could eat a slug?", # idk
@@ -130,29 +137,34 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                 print("Alright, it's typing time! (tm)")
                 garb = input("Press ENTER when ready...")
 
-                for paragraph in paragraphs[(start-1):]:
-                    if paragraph.strip() == "":
-                        continue # SINGULAR RARE CONTINUE REFERENCE
-                # for WHO knows what reason, I have to keep signing in and in and into github over and over and over again
-                # GENUINELY just keep me signed in, nobody wants to hack me
-                    else:
-                        while True:
-                            print(paragraph)
-                            start = time.time() # seconds since 1970???
-                            response = input("~> ") # i messed up the bash typing sign, so fix that later maybe
-                            response = response.strip()
-                            paragraph = paragraph.strip()
-                            if response == paragraph:
-                                total = time.time() - start
-                                # i think its just gonna display average wpm between all paragraphs
-                                print(f"WPM of {(len(response) / 5) / (total / 60)}")
-                                break
-                            print("That's incorrect, try again!")
-
+                try:
+                    # add in up here 2 vars for avg wpm
+                    print("Press CTRL + C to QUIT.")
+                    for paragraph in paragraphs[(start-1):]:
+                        if paragraph.strip() == "":
+                            continue # SINGULAR RARE CONTINUE REFERENCE
+                    # for WHO knows what reason, I have to keep signing in and in and into github over and over and over again
+                    # GENUINELY just keep me signed in, nobody wants to hack me
+                        else:
+                            while True:
+                                print(paragraph)
+                                start = time.time() # seconds since 1970???
+                                response = input("~> ") # i messed up the bash typing sign, so fix that later maybe
+                                response = response.strip()
+                                paragraph = paragraph.strip()
+                                if response == paragraph:
+                                    total = time.time() - start
+                                    # i think its just gonna display average wpm between all paragraphs
+                                    print(f"WPM of {(len(response) / 5) / (total / 60)}")
+                                    break
+                                print("That's incorrect, try again!")
+                except KeyboardInterrupt:
+                    print("Nice job!")
                     # ok now for some reason all of input validation is bugging out
 
         elif choice == 4:
             print("A game? We have many of those. But you don't get to pick! I'll choose first...")
+            # first thing before we actually do this is to add in the art/music.... ew, pygame
 
         else:
             print("Thats not within the range!")
