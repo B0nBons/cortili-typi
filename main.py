@@ -158,13 +158,17 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                                     print(f"WPM of {(len(response) / 5) / (total / 60)}")
                                     break
                                 print("That's incorrect, try again!")
+                                # might make incorrect sentences count as a penalty to discourage spamming
                 except KeyboardInterrupt:
                     print("Nice job!")
                     # ok now for some reason all of input validation is bugging out
 
-        elif choice == 4:
+        elif choice == 4: # art/music is in, so now im gonna make ~5 games
+        # i think i might just want the computer to always lose so that the player feels acomplished
+            games = ["Wordle", "Wizard Duels", "Asteriods", "Hacking Spree", "Oh no, I lost my Words!(tm)"]
             print("A game? We have many of those. But you don't get to pick! I'll choose first...")
-            # first thing before we actually do this is to add in the art/music.... ew, pygame
+            # yeah no im making seperate files for this one, next time ill actually def all of this into funcs
+            
 
         else:
             print("Thats not within the range!")
@@ -172,3 +176,7 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
 typering() # i honestly shouldve made this into funcs, this is getting so ugly :(
 # the main issue (other than modularity) is the stupid local file management issue
 # i dont remember if it was linux/win specific, but NOTE be wary of that
+# NOTE NOTE NOTE
+# PLEASE figure out how to ignore the project gutenberg preface
+# theres also a small issue with some paragraphs being too long
+# NOTE NOTE NOTE try splitting them by end of sentence? im not sure how to handle that
