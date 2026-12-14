@@ -2,6 +2,7 @@
 # NOTE ALL WORDS MUST BE ON A WORDLIST!!!!!! 
 # the wordlist might just be from some rando site, wwell see
 # thanks to stanford https://www-cs-faculty.stanford.edu/~knuth/sgb-words.txt
+import random
 
 def init_list():
     with open("sgb-words.txt") as f:
@@ -26,19 +27,19 @@ def choose_word(wordlist):
         word_suggestion = input("(What would a good word be..? (5 Letters, English)) ").strip().lower()
         # GREAT idea just droppped!!!! im gonn have users words be appended if not in word list :D
         if word_suggestion not in wordlist and len(word_suggestion) == 5 and word_suggestion.isalpha(): # not used isalpha in a while
-            if confirm_vowel(word):
+            if confirm_vowel(word_suggestion):
                 print("(...Well, that's a new one! I'll add it in.)")
                 with open('sgb-words.txt', 'a') as f:
                     f.write('\n' + word_suggestion)
                 wordlist = init_list()
-                return word, wordlist
+                return word_suggestion, wordlist
                 # since we would have to refresh the list now that theres a new word
             else:
                 print("(...I don't think that's a word.)")
             
         elif word_suggestion in wordlist and len(word_suggestion) == 5:
             print("(Never wrong to go with the classics!)")
-            return word, wordlist
+            return word_suggestion, wordlist # an iq too low
         
         print("(...You might need to count again. And make sure it's all LETTERS.)")
 
@@ -73,7 +74,7 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
                         break
             except ValueError:
                 print("OI! It's not fun if you don't respond...")
-                continue
+                
             if confirm == 'n':
                 print("It.. wasn't?!?! No way.... ")
                 print("Well, you better tell me what I got right...!")
@@ -155,7 +156,23 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
         guess = random.choice(possibe_words)
         print(f".....I GOT IT! It must be {guess}! Am I right?!")        
         if guess == word:        
-
+            confirm = input("I have a GOOD feeling about this one!! SO? IS IT RIGHT?! (y/n) ").strip().lower()
+            if confirm not in ['y', 'n']:
+                print("Whatever, I know I won.")
+                return True
+            else:
+                if confirm == 'y':
+                    print("Of course I won. I'm me, after all.")
+                if confirm == "n":
+                    while True:
+                        print("You need to say I won.")
+                        agree = input("Just say YES. Say I WON. (y/n) ").strip().lower()
+                        if agree == 'y':
+                            print("There you go.")
+                            return True
+        if guess != word:
+            print("...Don't tell me, I know I must've gotten it wrong..")
+        
 # small example for myself of the format of the hints dict
 # hints = {
 #         pos_key : status
@@ -171,7 +188,7 @@ def mainloop():
     hints = None
 
     for attempt in range(6):
-        print(f"It's guess number... {guess}!")
+        print(f"It's guess number... {attempt}!")
         result = computer_guess(past_guesses, wordlist, word, hints)
         if result:
             print("Wahooooo! I remain the undisputed best CPU!!")
@@ -180,3 +197,5 @@ def mainloop():
             print("...You gave me BAD hints. This is all your fault.")
         else:
             print("I guess it's a tie...?")
+
+mainloop()
