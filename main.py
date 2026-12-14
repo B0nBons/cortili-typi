@@ -6,6 +6,7 @@ import urllib.request # throwback to when i was a lol chud and had to make a web
 import pygame # only for the music mixer, otherwise we HATE pygame
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
+from wordl import mainloop # im so happy it works (kinda)
 
 try:
     pygame.mixer.init()
@@ -163,12 +164,14 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                     print("Nice job!")
                     # ok now for some reason all of input validation is bugging out
 
-        elif choice == 4: # art/music is in, so now im gonna make ~5 games
-        # i think i might just want the computer to always lose so that the player feels acomplished
-            games = ["Wordle", "Wizard Duels", "Asteriods", "Hacking Spree", "Oh no, I lost my Words!(tm)"]
-            print("A game? We have many of those. But you don't get to pick! I'll choose first...")
-            # yeah no im making seperate files for this one, next time ill actually def all of this into funcs
-            
+            elif choice == 4: # art/music is in, so now im gonna make ~5 games
+            # i think i might just want the computer to always lose so that the player feels acomplished
+                games = ["Wordle", "Wizard Duels", "Asteriods", "Hacking Spree", "Oh no, I lost my Words!(tm)"]
+                #print("A game? We have many of those. But you don't get to pick! I'll choose first...")
+                print("Ahaha? A game? Wordle, of course!")
+                print("But I'm tired of you guys guessing, I wanna feel how it wins.")
+                # yeah no im making seperate files for this one, next time ill actually def all of this into funcs
+                mainloop()
 
         else:
             print("Thats not within the range!")

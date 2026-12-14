@@ -234,5 +234,3 @@ def mainloop():
             print("I guess it's a tie...?")
     except TypeError:
         print("At any rate, lets get back to the chase.")
-
-mainloop()
