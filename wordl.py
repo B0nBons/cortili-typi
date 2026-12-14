@@ -220,16 +220,19 @@ def mainloop():
     past_guesses = []
     hints = None
 
-    for attempt in range(6):
-        print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
-        result, hints = computer_guess(past_guesses, wordlist, word, hints)
-        print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
-    if result:
-        print("Wahooooo! I remain the undisputed best CPU!!")
+    try:
+        for attempt in range(6):
+            print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
+            result, hints = computer_guess(past_guesses, wordlist, word, hints)
+            print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
+        if result:
+            print("Wahooooo! I remain the undisputed best CPU!!")
         
-    elif result == False:
-        print("...You gave me BAD hints. This is all your fault.")
-    else:
-        print("I guess it's a tie...?")
+        elif result == False:
+            print("...You gave me BAD hints. This is all your fault.")
+        else:
+            print("I guess it's a tie...?")
+    except TypeError:
+        print("At any rate, lets get back to the chase.")
 
 mainloop()
