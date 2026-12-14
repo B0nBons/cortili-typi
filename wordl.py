@@ -4,6 +4,7 @@
 # thanks to stanford https://www-cs-faculty.stanford.edu/~knuth/sgb-words.txt
 import random
 import colorama
+# now we finally can make the game look nice
 
 def init_list():
     with open("sgb-words.txt") as f:
@@ -29,7 +30,7 @@ def choose_word(wordlist):
         # GREAT idea just droppped!!!! im gonn have users words be appended if not in word list :D
         if word_suggestion not in wordlist and len(word_suggestion) == 5 and word_suggestion.isalpha(): # not used isalpha in a while
             if confirm_vowel(word_suggestion):
-                print("(...Well, that's a new one! I'll add it in.)")
+                print(colorama.Fore.YELLOW + "(...Well, that's a new one! I'll add it in.)" + colorama.Style.RESET_ALL)
                 with open('sgb-words.txt', 'a') as f:
                     f.write('\n' + word_suggestion)
                 wordlist = init_list()
@@ -37,13 +38,13 @@ def choose_word(wordlist):
                 return word_suggestion, wordlist
                 # since we would have to refresh the list now that theres a new word
             else:
-                print("(...I don't think that's a word.)")
+                print(colorama.Fore.RED + "(...I don't think that's a word.)" + colorama.Style.RESET_ALL)
             
         elif word_suggestion in wordlist and len(word_suggestion) == 5:
-            print("(Never wrong to go with the classics!)")
+            print(colorama.Fore.GREEN + "(Never wrong to go with the classics!)" + colorama.Style.RESET_ALL)
             return word_suggestion, wordlist # an iq too low
         
-        print("(...You might need to count again. And make sure it's all LETTERS.)")
+        print(colorama.Fore.RED + "(...You might need to count again. And make sure it's all LETTERS.)" + colorama.Style.RESET_ALL)
 
 def computer_guess(past_guesses, wordlist, word, hints=None):
     if hints == None:
@@ -52,7 +53,7 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
         # maybe time.sleep, maybe not
         guess = random.choice(wordlist)
         past_guesses.append(guess)
-        print(f"Alright! I bet the word must be {guess}! Just tell me I'm right.")
+        print(f"Alright! I bet the word must be {colorama.Fore.YELLOW + guess + colorama.Style.RESET_ALL}! Just tell me I'm right.")
         if guess == word:
             try:
                 while True:
