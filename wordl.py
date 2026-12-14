@@ -3,6 +3,7 @@
 # the wordlist might just be from some rando site, wwell see
 # thanks to stanford https://www-cs-faculty.stanford.edu/~knuth/sgb-words.txt
 import random
+import colorama
 
 def init_list():
     with open("sgb-words.txt") as f:
@@ -32,6 +33,7 @@ def choose_word(wordlist):
                 with open('sgb-words.txt', 'a') as f:
                     f.write('\n' + word_suggestion)
                 wordlist = init_list()
+                print("- - - - - - - - - - - - - - - -")
                 return word_suggestion, wordlist
                 # since we would have to refresh the list now that theres a new word
             else:
@@ -49,32 +51,34 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
         print("Hmmm...")
         # maybe time.sleep, maybe not
         guess = random.choice(wordlist)
+        past_guesses.append(guess)
         print(f"Alright! I bet the word must be {guess}! Just tell me I'm right.")
         if guess == word:
             try:
                 while True:
+                    print("- - - - - - - - - - -")
                     confirm = input(f"So, is it {guess}? It is, right? (y/n) ").strip().lower()
                     if confirm == 'y':
                         print("YES! I knew I got it. I'm always right!")
-                        return True
+                        return True, hints # since we expect 2 values to be returned no matter what (also bc im a chud )
                     else:
                         print(f"...I'm PRETTY sure you thought the word was {guess}. Don't TRY to play me.")
             except Exception as e:
                 print("....You REALLY didn't wanna say I was right THIS BADLY?!?!")
                 print("Just get OUT.")
-                return False
+                return False, hints
         else:
             print(f"My first guess is always the luckiest! I bet it's {guess}!")
+            print("- - - - - - - - - - - - - - - - ")
             try:
                 while True: 
                     confirm = input(f"So.... Is it {guess}?! This has to be right...! (y/n) ").lower().strip()
-                    if confirm not in ['y', 'n']:
-                        raise ValueError
-                    else:
+                    if confirm in ['y', 'n']:
                         break
+                    print("It's just a N or a Y. ONE KEY.")
             except ValueError:
-                print("OI! It's not fun if you don't respond...")
-                
+                print("So not fun.")
+
             if confirm == 'n':
                 print("It.. wasn't?!?! No way.... ")
                 print("Well, you better tell me what I got right...!")
@@ -108,21 +112,22 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
                 except ValueError:
                     print("Yeah no this should never run?")
 
-                    hints = {}
-                    for i in range(5):
-                        pos_key = guess[i] + str(i+1)
-                        if feedback[i] == "g":
-                            hints[pos_key] = "green"
-                        elif feedback == 'y':
-                            hints[pos_key] == "yellow"
-                        else:
-                            hints[pos_key] == "grey"
+                hints = {}
+                for i in range(5):
+                    pos_key = guess[i] + str(i+1)
+                    if feedback[i] == "g":
+                        hints[pos_key] = "green"
+                    elif feedback[i] == 'y':
+                        hints[pos_key] = "yellow"
+                    else:
+                        hints[pos_key] = "grey" # top ten pointless comparisons ong
+                return None, hints
 
                 # shouldve made a helper func to keep all this organised
             else:
                 print("...I got it? Really?!")
                 print("I knew I could get it! I AM the smartest processor in the WORLD after all!!!")
-                return True
+                return True, hints
                 
             # idk just fun dialogue bc if the FIRST guess is right (statistically insane), just give the comp the win
     elif hints != None:
@@ -138,28 +143,35 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
                 position = int(key[1]) - 1 # 5 becomes 4, just for python indexes
 
                 if value == "green" and possible_word[position] != letter:
-                    #allowed = False
+                    allowed = False
                     break # we can just break
 
                 if value == "yellow" and (possible_word[position] == letter or letter not in possible_word):
+                    allowed = False
                     break
                     # letter shouldnt be in same spot, must be in the possible word
-                
-                if value == "grey" and letter in possibe_word:
+                    # YELLOW DOESNT WORK
+                if value == "grey" and letter in possible_word:
+                    allowed = False # yeah so i forgot ab inner loops lol
                     break
                     # grey should just NOT be in the word at all
                     # NOTE having multiple indices of A1/A3 being in the dict when A is just not in it seems inefficient
                     # probably try to find a different way to check w/o doing that
 
-                possibe_words.append(possible_word)
+            if allowed:
+                possible_words.append(possible_word) # possibe
 
-        guess = random.choice(possibe_words)
+        if not possible_words:
+            print("You must've messed up! I can't think of any more words that fit your criteria...")
+            return False, hints
+        guess = random.choice(possible_words)
+        past_guesses.append(guess)
         print(f".....I GOT IT! It must be {guess}! Am I right?!")        
         if guess == word:        
             confirm = input("I have a GOOD feeling about this one!! SO? IS IT RIGHT?! (y/n) ").strip().lower()
             if confirm not in ['y', 'n']:
                 print("Whatever, I know I won.")
-                return True
+                return True, hints
             else:
                 if confirm == 'y':
                     print("Of course I won. I'm me, after all.")
@@ -169,9 +181,30 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
                         agree = input("Just say YES. Say I WON. (y/n) ").strip().lower()
                         if agree == 'y':
                             print("There you go.")
-                            return True
+                            return True, hints
         if guess != word:
             print("...Don't tell me, I know I must've gotten it wrong..")
+            while True:
+                feedback = input("(Enter five letters for the result (G = Green, Y = Yellow, X = Grey)) ").strip().lower()
+                valid = True
+                for letter in feedback:
+                    if letter not in ['g', 'y', 'x']:
+                        valid = False 
+                        print("C'mon, the instructions can't be THAT hard to follow...")
+                if len(feedback) != 5:
+                    print("JUST five letters. Is it that difficult..?")
+                elif valid == True:
+                    break
+
+            for i in range(5):
+                pos_key = guess[i] + str(i+1)
+                if feedback[i] == "g":
+                    hints[pos_key] = "green"
+                elif feedback[i] == "y":
+                    hints[pos_key] = 'yellow'
+                else:
+                    hints[pos_key] = "grey"
+            return None, hints
         
 # small example for myself of the format of the hints dict
 # hints = {
@@ -188,8 +221,9 @@ def mainloop():
     hints = None
 
     for attempt in range(6):
-        print(f"It's guess number... {attempt}!")
-        result = computer_guess(past_guesses, wordlist, word, hints)
+        print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
+        result, hints = computer_guess(past_guesses, wordlist, word, hints)
+        print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
         if result:
             print("Wahooooo! I remain the undisputed best CPU!!")
             break
