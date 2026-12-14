@@ -9,8 +9,10 @@ import pygame # only for the music mixer, otherwise we HATE pygame
 from wordl import mainloop # im so happy it works (kinda)
 
 try:
+    music = ["tentativeahh.wav", "basic_intro_loop.wav"]
+    music_ch = random.choice(music)
     pygame.mixer.init()
-    pygame.mixer.music.load("basic_intro_loop.wav")
+    pygame.mixer.music.load(music_ch)
     pygame.mixer.music.play()
 except Exception as err:
     print(f"Due to an error, you will not get to listen to music.. Error {err}")
