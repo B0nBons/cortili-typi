@@ -224,12 +224,12 @@ def mainloop():
         print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
         result, hints = computer_guess(past_guesses, wordlist, word, hints)
         print("-- -- -- -- -- -- -- -- -- -- -- -- -- -- --")
-        if result:
-            print("Wahooooo! I remain the undisputed best CPU!!")
-            break
-        elif result == False:
-            print("...You gave me BAD hints. This is all your fault.")
-        else:
-            print("I guess it's a tie...?")
+    if result:
+        print("Wahooooo! I remain the undisputed best CPU!!")
+        
+    elif result == False:
+        print("...You gave me BAD hints. This is all your fault.")
+    else:
+        print("I guess it's a tie...?")
 
 mainloop()
