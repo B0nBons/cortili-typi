@@ -31,15 +31,14 @@ def choose_word(wordlist):
                 with open('sgb-words.txt', 'a') as f:
                     f.write('\n' + word_suggestion)
                 wordlist = init_list()
-                break
+                return word, wordlist
                 # since we would have to refresh the list now that theres a new word
             else:
                 print("(...I don't think that's a word.)")
-    return word
-
+            
         elif word_suggestion in wordlist and len(word_suggestion) == 5:
             print("(Never wrong to go with the classics!)")
-            break
+            return word, wordlist
         
         print("(...You might need to count again. And make sure it's all LETTERS.)")
 
@@ -63,16 +62,99 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
                 print("....You REALLY didn't wanna say I was right THIS BADLY?!?!")
                 print("Just get OUT.")
                 return False
+        else:
+            print(f"My first guess is always the luckiest! I bet it's {guess}!")
+            try:
+                while True: 
+                    confirm = input(f"So.... Is it {guess}?! This has to be right...! (y/n) ").lower().strip()
+                    if confirm not in ['y', 'n']:
+                        raise ValueError
+                    else:
+                        break
+            except ValueError:
+                print("OI! It's not fun if you don't respond...")
+                continue
+            if confirm == 'n':
+                print("It.. wasn't?!?! No way.... ")
+                print("Well, you better tell me what I got right...!")
+                instruction_show = input("(...Should I check the rules for guidance?) (y/n) ")
+                if instruction_show.lower().strip() != 'n':
+                    print("(It's good to review things...)")
+                    print("(I tell them how many GREEN they got, and where. GREEN is only if the letter of the word they guessed is the same letter, in the same spot, as my word.)")
+                    print("(YELLOW on the other hand, is if the letter is in my word, but in the wrong spot in their guess.)")
+                    print("(And GREY? Well, that's if the letter isn't in my word at all.)")
+                else:
+                    print("(Nope, this is gonna be easy.)")
+                
+                print(f"Well, I guessed {guess}")
+                
+                try:
+                    while True:
+                        feedback = input("(Enter five letters for the result (G = Green, Y = Yellow, X = Gray)) ").strip().lower()
+                        valid = True
+                        for letter in feedback:
+                            if letter not in ['g', 'y', 'x']:
+                                valid = False
+                                break
+                        if len(feedback) != 5:
+                            valid = False
+                        
+                        if valid == False:
+                            print("...Only enter 5 letters, using G, Y, and X")
+                            continue
+                        else:
+                            break
+                except ValueError:
+                    print("Yeah no this should never run?")
+
+                    hints = {}
+                    for i in range(5):
+                        pos_key = guess[i] + str(i+1)
+                        if feedback[i] == "g":
+                            hints[pos_key] = "green"
+                        elif feedback == 'y':
+                            hints[pos_key] == "yellow"
+                        else:
+                            hints[pos_key] == "grey"
+
+                # shouldve made a helper func to keep all this organised
+            else:
+                print("...I got it? Really?!")
+                print("I knew I could get it! I AM the smartest processor in the WORLD after all!!!")
+                return True
+                
             # idk just fun dialogue bc if the FIRST guess is right (statistically insane), just give the comp the win
     elif hints != None:
         # basic guide for the hints thing since ik im gonna forgot
         # hints is PROBABLY going to be a dict, where each letter will have a pos ke such as a5, c2
         possible_words = []
         for possible_word in wordlist:
+            allowed = True
             if possible_word in past_guesses:
                 continue # dumb to guess same word twice
-            for key, value in hints:
+            for key, value in hints.items(): # items unpacks properly
+                letter = key[0] # a5, b3, etc
+                position = int(key[1]) - 1 # 5 becomes 4, just for python indexes
+
+                if value == "green" and possible_word[position] != letter:
+                    #allowed = False
+                    break # we can just break
+
+                if value == "yellow" and (possible_word[position] == letter or letter not in possible_word):
+                    break
+                    # letter shouldnt be in same spot, must be in the possible word
                 
+                if value == "grey" and letter in possibe_word:
+                    break
+                    # grey should just NOT be in the word at all
+                    # NOTE having multiple indices of A1/A3 being in the dict when A is just not in it seems inefficient
+                    # probably try to find a different way to check w/o doing that
+
+                possibe_words.append(possible_word)
+
+        guess = random.choice(possibe_words)
+        print(f".....I GOT IT! It must be {guess}! Am I right?!")        
+        if guess == word:        
 
 # small example for myself of the format of the hints dict
 # hints = {
@@ -81,3 +163,20 @@ def computer_guess(past_guesses, wordlist, word, hints=None):
 #         green (right letter, right slot)
 #         yellow (right letter, wrong slot)
 #         grey (wrong letter, wrong slot)
+
+def mainloop():
+    wordlist = init_list()
+    word, wordlist = choose_word(wordlist)
+    past_guesses = []
+    hints = None
+
+    for attempt in range(6):
+        print(f"It's guess number... {guess}!")
+        result = computer_guess(past_guesses, wordlist, word, hints)
+        if result:
+            print("Wahooooo! I remain the undisputed best CPU!!")
+            break
+        elif result == False:
+            print("...You gave me BAD hints. This is all your fault.")
+        else:
+            print("I guess it's a tie...?")
