@@ -7,6 +7,30 @@ import pygame # only for the music mixer, otherwise we HATE pygame
 # typing sim that checks wpm and everything, BUT ALSO lets you paste in books from project gutenberg
 # and type those out via beautifulsoup or something like that!!!!!! :D
 from wordl import mainloop # im so happy it works (kinda)
+import argparse
+import shutil
+import sys
+import os
+
+def resource_path(filename):
+    if getattr(sys, 'frozen', False):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+
+    return os.path.join(base_path, filename)
+
+
+# Command-line arguments
+parser = argparse.ArgumentParser()
+parser.add_argument("--secret", action="store_true")
+args = parser.parse_args()
+
+if args.secret:
+    shutil.copyfile(resource_path("secret.png"), "secret.png")
+    print("Secret extracted!")
+    sys.exit()
+# stolen from my old cs teacher
 
 try:
     music = ["tentativeahh.wav", "basic_intro_loop.wav"]
@@ -74,7 +98,7 @@ def typering(): # i wanted to call it tpying but i think thats gonna error :(
                             print("Incorrect, please try again!")
 
                     sec_needed = time.time() - start_time # i forgot time.time is that dumb amount of time before some day
-                    wpm = (correct / 5) / (sec_needed / 60)
+                    wpm = (total_chars / 5) / (sec_needed / 60)
                     accuracy = (len(response) / attempts) * 100
                     print(f"Your accuracy is {accuracy:.2f}")
                     print(f"Your WPM is {wpm:.2f}")

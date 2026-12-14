@@ -5,9 +5,19 @@
 import random
 import colorama
 # now we finally can make the game look nice
+import sys
+import os
+
+def resource_path(filename):
+    if getattr(sys, 'frozen', False):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+
+    return os.path.join(base_path, filename)
 
 def init_list():
-    with open("sgb-words.txt") as f:
+    with open(resource_path("sgb-words.txt")) as f:
         words = []
         for line in f:
             word = line.strip().lower()
@@ -31,7 +41,7 @@ def choose_word(wordlist):
         if word_suggestion not in wordlist and len(word_suggestion) == 5 and word_suggestion.isalpha(): # not used isalpha in a while
             if confirm_vowel(word_suggestion):
                 print(colorama.Fore.YELLOW + "(...Well, that's a new one! I'll add it in.)" + colorama.Style.RESET_ALL)
-                with open('sgb-words.txt', 'a') as f:
+                with open(resource_path('sgb-words.txt', 'a')) as f:
                     f.write('\n' + word_suggestion)
                 wordlist = init_list()
                 print("- - - - - - - - - - - - - - - -")
